@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>¿Me perdonas? 💖</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#0b1220;
+      --bg2:#1a1f35;
+      --accent:#ff4d6d;
+      --accent-2:#ffd6e0;
+      --card:#11172a;
+      --text:#f7f8ff;
+      --soft:#9aa3c1;
+      --success:#65d6a3;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 80% -10%, #2a2f55 0%, transparent 60%),
+        radial-gradient(900px 600px at -20% 20%, #182044 0%, transparent 60%),
+        linear-gradient(160deg,var(--bg1),var(--bg2));
+      overflow-x:hidden;
+    }
+
+    /* Partículas de corazoncitos */
+    .hearts{
+      position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+    }
+    .heart{
+      position:absolute; width:14px; height:14px;
+      transform:rotate(45deg);
+      animation:float 12s linear infinite;
+      opacity:.12;
+      background:var(--accent);
+    }
+    .heart::before,.heart::after{
+      content:""; position:absolute; width:14px; height:14px; border-radius:50%;
+      background:var(--accent);
+      left:-7px; top:0;
+    }
+    .heart::after{ left:0; top:-7px; }
+    @keyframes float{
+      0%{ transform:translateY(100vh) rotate(45deg); }
+      100%{ transform:translateY(-20vh) rotate(45deg); }
+    }
+
+    /* Container principal */
+    .wrap{
+      position:relative; z-index:1; max-width:980px; margin:0 auto; padding:32px 20px 100px;
+    }
+    .title{
+      text-align:center; margin-top:12px;
+    }
+    .title h1{
+      font-size:clamp(28px,4vw,44px); margin:0; line-height:1.1; letter-spacing:.3px;
+      text-shadow:0 6px 24px rgba(255,77,109,.25);
+    }
+    .subtitle{
+      margin-top:10px; color:var(--soft); text-align:center; font-weight:400;
+    }
+
+    /* Frases carrusel */
+    .marquee{
+      margin:24px auto 28px; position:relative; overflow:hidden; border-radius:16px;
+      background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.06);
+      box-shadow:0 10px 30px rgba(0,0,0,.25), inset 0 0 60px rgba(255,77,109,.08);
+    }
+    .marquee-track{
+      display:flex; gap:28px; padding:16px 20px; animation:scroll 35s linear infinite;
+      white-space:nowrap; font-weight:600;
+    }
+    .pill{
+      padding:10px 16px; border-radius:999px; background:rgba(255,77,109,.12); color:#ffdbe4;
+      border:1px solid rgba(255,77,109,.35);
+      text-shadow:0 0 18px rgba(255,77,109,.35);
+    }
+    @keyframes scroll{
+      from{ transform:translateX(0); } to{ transform:translateX(-50%); }
+    }
+
+    /* Tarjeta */
+    .card{
+      background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.07);
+      border-radius:24px; padding:22px; box-shadow:0 12px 40px rgba(0,0,0,.35);
+      backdrop-filter:blur(6px);
+    }
+    .question{
+      font-size:clamp(22px,3.2vw,30px); font-weight:800; margin:4px 0 12px;
+    }
+    .buttons{ display:flex; flex-wrap:wrap; gap:12px; }
+    .btn{
+      appearance:none; border:none; border-radius:14px; padding:12px 18px; font-weight:700;
+      cursor:pointer; transition:.15s transform, .2s filter, .2s box-shadow;
+      box-shadow:0 8px 24px rgba(0,0,0,.25);
+    }
+    .btn:active{ transform:scale(.97) }
+    .btn-yes{
+      background:linear-gradient(180deg,#ff6a88,#ff4d6d);
+      color:white;
+      text-shadow:0 1px 0 rgba(0,0,0,.25);
+    }
+    .btn-no{
+      background:#222a44; color:#c9cfe8; border:1px solid rgba(255,255,255,.08);
+    }
+
+    /* Caja de comentarios */
+    .comments{
+      margin-top:18px; display:grid; gap:8px;
+    }
+    textarea{
+      width:100%; min-height:120px; resize:vertical; padding:12px 14px; color:var(--text);
+      border-radius:14px; border:1px solid rgba(255,255,255,.08);
+      background:#0e1527; outline:none; box-shadow:inset 0 0 0 2px transparent;
+      transition:.15s box-shadow, .15s border-color;
+    }
+    textarea:focus{ box-shadow:0 0 0 3px rgba(255,77,109,.32); border-color:rgba(255,77,109,.55); }
+    .hint{ color:var(--soft); font-size:13px }
+
+    /* Tarjeta de disculpa larga (paso 3) */
+    .big-apology{ margin-top:16px; background:#0f1630; border:1px solid rgba(255,255,255,.07); border-radius:18px; padding:16px; line-height:1.6 }
+    .big-apology h3{ margin:0 0 8px; }
+
+    /* Overlay pantalla completa (paso 4) */
+    .overlay{
+      position:fixed; inset:0; background:rgba(10,12,22,.96); backdrop-filter:blur(6px);
+      display:none; z-index:10; align-items:center; justify-content:center; padding:18px;
+    }
+    .overlay .panel{
+      max-width:820px; width:100%;
+    }
+    .overlay .titlebar{
+      display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;
+    }
+    .overlay .titlebar h2{ margin:0; font-size:28px }
+    .chip{ font-size:12px; padding:8px 10px; border-radius:999px; background:#182047; border:1px solid rgba(255,255,255,.08); color:#cbd3ff; }
+
+    /* Botón flotante “Sí” disponible siempre */
+    .floating-yes{
+      position:fixed; right:16px; bottom:16px; z-index:9;
+      display:flex; align-items:center; gap:10px;
+      background:linear-gradient(180deg,#ff7c9b,#ff4d6d);
+      color:white; border:none; border-radius:999px; padding:12px 16px; font-weight:800; cursor:pointer;
+      box-shadow:0 10px 30px rgba(255,77,109,.45), 0 2px 0 rgba(0,0,0,.2) inset;
+    }
+
+    /* —— SECCIÓN RAMO (tu código), scopeado para que no choque —— */
+    #bouquet-view{ display:none }
+    #bouquet-view .stage{
+      height:100vh; width:100%; background:#080f1a; position:relative; overflow:hidden;
+    }
+    #bouquet-view .container{
+      position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    }
+    #bouquet-view .glass{ height:800px; width:600px; background:#122139; border-radius:300px 300px 0 0; position:relative }
+    #bouquet-view .glass:before{
+      content:""; height:40px; width:40px; transform-origin:center; border:25px solid #122139; border-radius:100%;
+      position:absolute; left:256px; top:-74px;
+    }
+    #bouquet-view .glass:after{
+      content:""; position:absolute; height:15px; width:600px; background:#a52a2a; top:100%; left:0;
+    }
+    #bouquet-view .shine{ width:26px; height:330px; background:white; opacity:.2; position:absolute; left:85%; top:200px; border-radius:100px; z-index:10 }
+    #bouquet-view .shine:before{ content:""; width:26px; height:40px; position:absolute; background:white; top:365px; border-radius:100px }
+    #bouquet-view .petals>div{ position:absolute; background:#d52d58; width:85px; height:120px; top:200px; transition:all .5s ease-out }
+    #bouquet-view .petals>div:nth-child(1){ border-radius:15px; box-shadow:0 0 60px rgba(245,148,184,1); left:268px; top:200px; background:#d52d58 }
+    #bouquet-view .petals>div:nth-child(2),
+    #bouquet-view .petals>div:nth-child(4),
+    #bouquet-view .petals>div:nth-child(6){ background:#b81b43; left:230px; border-radius:0 50px 0 50px; transform-origin:bottom right }
+    #bouquet-view .petals>div:nth-child(3),
+    #bouquet-view .petals>div:nth-child(5),
+    #bouquet-view .petals>div:nth-child(7){ background:#b81b43; left:300px; border-radius:50px 0 50px 0; transform-origin:bottom left }
+    #bouquet-view .petals>div:nth-child(2){ z-index:5; background:#ab1a3f; top:218px; height:130px; box-shadow:0 0 60px rgba(245,148,184,.5); animation:bouquet-bloom2 3s ease-in-out forwards }
+    #bouquet-view .petals>div:nth-child(3){ z-index:4; background:#ab1a3f; top:218px; height:130px; box-shadow:0 0 60px rgba(245,148,184,.5); animation:bouquet-bloom3 3s ease-in-out forwards, bouquet-glow 2.5s ease-in-out infinite }
+    #bouquet-view .petals>div:nth-child(4){ z-index:3; background:#b81b43; top:213px; height:135px; box-shadow:0 0 60px rgba(245,148,184,.5); animation:bouquet-bloom4 3s ease-in-out forwards, bouquet-glow 2.5s ease-in-out infinite }
+    #bouquet-view .petals>div:nth-child(5){ z-index:2; background:#b81b43; top:213px; height:135px; box-shadow:0 0 60px rgba(245,148,184,.5); animation:bouquet-bloom5 3s ease-in-out forwards, bouquet-glow 2.5s ease-in-out infinite }
+    #bouquet-view .petals>div:nth-child(6){ z-index:1; background:#c9204b; top:200px; height:130px; box-shadow:0 0 60px rgba(245,148,184,.3); animation:bouquet-bloom6 3s ease-in-out forwards, bouquet-glow 2.5s ease-in-out infinite }
+    #bouquet-view .petals>div:nth-child(7){ z-index:0; background:#c9204b; top:200px; height:130px; box-shadow:0 0 60px rgba(245,148,184,.3); animation:bouquet-bloom7 3s ease-in-out forwards, bouquet-glow 2.5s ease-in-out infinite }
+    #bouquet-view .deadPetals>div{ position:absolute; background:#d52d58; width:20px; height:15px; top:200px; border-radius:0 30px 0 30px; box-shadow:0 0 30px rgba(245,148,184,.5); transition:all .5s ease-out }
+    /* arreglé los números gigantes que traía el original */
+    #bouquet-view .deadPetals>div:nth-child(1){ left:120px; transform:rotate(-30deg); animation:bouquet-falling 20s 4s ease-in-out infinite }
+    #bouquet-view .deadPetals>div:nth-child(2){ left:260px; transform:rotate(-30deg); animation:bouquet-falling 20s 8s ease-in-out infinite }
+    #bouquet-view .deadPetals>div:nth-child(3){ left:130px; transform:rotate(-30deg); animation:bouquet-falling 20s 12s ease-in-out infinite }
+    #bouquet-view .deadPetals>div:nth-child(4){ left:200px; transform:rotate(-30deg); animation:bouquet-falling 20s 16s ease-in-out infinite }
+    #bouquet-view .leaves>div:nth-last-child(1){ position:absolute; width:55px; height:30px; background:#338f37; top:334px; left:278px; border-radius:100px }
+    #bouquet-view .leaves>div:nth-child(1){ position:absolute; width:15px; height:390px; background:#054c05; top:308px; left:300px; border-radius:0 0 100px 100px }
+    #bouquet-view .leaves>div:nth-child(2){ position:absolute; width:60px; height:100px; border-radius:10px 80px 40px 80px; background:#054c05; transform-origin:bottom; transform:rotate(-30deg); top:412px; left:254px; box-shadow:inset 10px 10px #066406 }
+    #bouquet-view .leaves>div:nth-child(3){ position:absolute; width:60px; height:100px; border-radius:80px 1px 80px 40px; background:#054c05; transform-origin:bottom; transform:rotate(30deg); top:360px; left:300px; box-shadow:inset -10px 10px #066406 }
+    #bouquet-view .thorns>div{ position:absolute; width:0; height:0; top:200px }
+    #bouquet-view .thorns>div:nth-child(odd){ border-top:15px solid transparent; border-bottom:15px solid transparent; border-left:15px solid #054c05; left:315px }
+    #bouquet-view .thorns>div:nth-child(even){ border-top:15px solid transparent; border-bottom:15px solid transparent; border-right:15px solid #054c05; left:285px }
+    #bouquet-view .thorns>div:nth-child(1){ top:465px }
+    #bouquet-view .thorns>div:nth-child(2){ top:390px }
+    #bouquet-view .thorns>div:nth-child(4){ top:525px }
+    @keyframes bouquet-bloom2{ 50%{ transform:rotate(-90deg); top:400px; left:150px } 100%{ transform:rotate(-60deg); top:615px; left:100px; background:#71122a; box-shadow:0 0 0 rgba(245,148,184,0) } }
+    @keyframes bouquet-bloom3{ 100%{ transform:rotate(50deg) } }
+    @keyframes bouquet-bloom4{ 100%{ transform:rotate(-25deg) } }
+    @keyframes bouquet-bloom5{ 100%{ transform:rotate(25deg) } }
+    @keyframes bouquet-bloom6{ 100%{ transform:rotate(-10deg) } }
+    @keyframes bouquet-bloom7{ 100%{ transform:rotate(10deg) } }
+    @keyframes bouquet-glow{ 50%{ background:#d7365f; box-shadow:0 0 60px rgba(245,148,184,1) } }
+    @keyframes bouquet-falling{ 20%{ top:335px; background:#9d193b; box-shadow:0 0 0 rgba(245,148,184,0) } 100%{ top:335px; opacity:0 } }
+    #bouquet-view .texto{ position:absolute; top:8%; left:50%; transform:translateX(-50%); color:white; font-size:32px; text-align:center; padding:0 10px }
+
+    /* Barra arriba del ramo */
+    .topbar{
+      position:fixed; top:10px; left:50%; transform:translateX(-50%);
+      display:flex; gap:10px; z-index:5;
+    }
+    .chip-soft{ background:#0f1630; border:1px solid rgba(255,255,255,.08); padding:8px 12px; border-radius:999px; color:#d9e0ff; font-size:13px }
+
+    /* Helpers */
+    .mt8{ margin-top:8px } .mt16{ margin-top:16px } .mt24{ margin-top:24px } .center{ text-align:center }
+
+    /* Responsive */
+    @media (max-width:680px){
+      .buttons{ flex-direction:column }
+      .floating-yes{ right:12px; bottom:12px }
+      #bouquet-view .texto{ font-size:22px }
+      #bouquet-view .glass{ transform:scale(.72); transform-origin:top center }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Corazones animados -->
+  <div class="hearts" aria-hidden="true" id="hearts"></div>
+
+  <!-- Contenido principal -->
+  <div class="wrap" id="apology-view" role="main">
+    <div class="title">
+      <h1>Perdón por mis fallas 💔</h1>
+      <div class="subtitle">Quiero arreglar todo contigo. Te mereces paciencia, verdad y amor bonito.</div>
+    </div>
+
+    <!-- Frases tipo carrusel -->
+    <div class="marquee">
+      <div class="marquee-track" aria-hidden="true" id="marqueeTrack">
+        <span class="pill">“Lo siento por las veces que no te escuché.”</span>
+        <span class="pill">“Me importas más que mi orgullo.”</span>
+        <span class="pill">“Quiero aprender a amarte mejor.”</span>
+        <span class="pill">“No busco tener la razón, busco tenerte.”</span>
+        <span class="pill">“Elijo quedarme y sanar lo nuestro.”</span>
+        <span class="pill">“Tus límites son sagrados para mí.”</span>
+        <!-- duplicadas para loop suave -->
+        <span class="pill">“Lo siento por las veces que no te escuché.”</span>
+        <span class="pill">“Me importas más que mi orgullo.”</span>
+        <span class="pill">“Quiero aprender a amarte mejor.”</span>
+        <span class="pill">“No busco tener la razón, busco tenerte.”</span>
+        <span class="pill">“Elijo quedarme y sanar lo nuestro.”</span>
+        <span class="pill">“Tus límites son sagrados para mí.”</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="question" id="question">¿Me perdonas? ❤️</div>
+      <div class="buttons">
+        <button class="btn btn-yes" id="yesTop">Sí, te perdono</button>
+        <button class="btn btn-no" id="noBtn">No</button>
+      </div>
+
+      <div class="comments">
+        <label for="feedback"><strong>Cuéntame lo que te duele de mí:</strong></label>
+        <textarea id="feedback" placeholder="Escribe aquí lo que te molesta, lo que aún te duele o lo que te cuesta perdonar. Prometo leerlo con el corazón."></textarea>
+        <div class="hint">💌 Tu mensaje se guarda solo en este dispositivo (localmente). Si luego me perdonas, igual quiero aprender de esto " no voy a saber lo que escries haci que me lo envias por insta mailov".</div>
+      </div>
+
+      <div id="apologyStep3" class="big-apology" style="display:none">
+        <h3>Bueno… perdón, de verdad 🙏</h3>
+        <p>
+          Sé que metí la pata y que las disculpas no borran lo pasado, pero quiero hacerme cargo:
+          escuchar mejor, bajarle al ego, cuidar tus límites y demostrar con hechos que puedes confiar en mí.
+          No quiero que te sientas sola estando conmigo; quiero ser tu lugar seguro. Si decides darme una oportunidad,
+          voy a tomarla en serio, paso a paso, sin prisa pero sin excusas. Te quiero bonito, sin juegos, sin orgullo,
+          con respeto y paciencia. Gracias por leerme.
+        </p>
+      </div>
+    </div>
+
+    <p class="mt16 center">Si dices que sí en cualquier parte, te doy algo especial 🌹</p>
+  </div>
+
+  <!-- Botón flotante “Sí” accesible desde cualquier vista -->
+  <button class="floating-yes" id="yesFloating">💘 Sí</button>
+
+  <!-- Overlay de “acepto tu decisión, dime los motivos” -->
+  <div class="overlay" id="overlay">
+    <div class="panel card">
+      <div class="titlebar">
+        <h2>Bueno, acepto tu decisión 😔</h2>
+        <span class="chip">Quiero entenderte</span>
+      </div>
+      <p class="mt8">
+        Respeto lo que sientes. Si no puedes perdonarme ahora, está bien. Solo te pido que me cuentes tus motivos para
+        aprender, no para presionarte. Lo que digas lo voy a tomar con responsabilidad y calma. Gracias por tu honestidad.
+      </p>
+      <div class="comments mt16">
+        <label for="motivos"><strong>¿Cuáles son tus motivos?</strong></label>
+        <textarea id="motivos" placeholder="Escribe tus razones aquí…"></textarea>
+        <div class="buttons mt8">
+          <button class="btn btn-no" id="closeOverlay">Volver</button>
+          <button class="btn btn-yes" id="goToBouquetFromOverlay">Está bien 💗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vista del ramo (tu HTML) -->
+  <div id="bouquet-view" aria-hidden="true">
+    <div class="topbar">
+      <span class="chip-soft">Gracias por perdonarme. Prometo cuidarte mejor 🌸</span>
+      <button class="btn btn-no" id="backHome">Volver</button>
+    </div>
+    <div class="stage">
+      <div class="container">
+        <div class="glass"><div class="shine"></div></div>
+        <div class="thorns"><div></div><div></div><div></div><div></div></div>
+        <div class="leaves"><div></div><div></div><div></div><div></div></div>
+        <div class="petals"><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        <div class="deadPetals"><div></div><div></div><div></div><div></div></div>
+      </div>
+      <div class="texto">Mi amor por ti durará hasta que caiga el último pétalo ❤️</div>
+    </div>
+  </div>
+
+  <script>
+    // ——— corazoncitos aleatorios ———
+    const heartsEl = document.getElementById('hearts');
+    for(let i=0;i<80;i++){
+      const h=document.createElement('div');
+      h.className='heart';
+      const size=8+Math.random()*10;
+      h.style.width=h.style.height=size+'px';
+      h.style.left=Math.random()*100+'%';
+      h.style.animationDuration=(10+Math.random()*12)+'s';
+      h.style.animationDelay=(Math.random()*-20)+'s';
+      h.style.opacity=.08+Math.random()*.18;
+      heartsEl.appendChild(h);
+    }
+
+    // ——— lógica de Sí/No ———
+    const question = document.getElementById('question');
+    const yesTop = document.getElementById('yesTop');
+    const yesFloating = document.getElementById('yesFloating');
+    const noBtn = document.getElementById('noBtn');
+    const apologyStep3 = document.getElementById('apologyStep3');
+    const overlay = document.getElementById('overlay');
+    const closeOverlay = document.getElementById('closeOverlay');
+    const goToBouquetFromOverlay = document.getElementById('goToBouquetFromOverlay');
+    const bouquetView = document.getElementById('bouquet-view');
+    const apologyView = document.getElementById('apology-view');
+    const backHome = document.getElementById('backHome');
+
+    let noCount = 0;
+
+    function goBouquet(){
+      apologyView.style.display='none';
+      overlay.style.display='none';
+      bouquetView.style.display='block';
+      window.scrollTo(0,0);
+    }
+    function goHome(){
+      bouquetView.style.display='none';
+      overlay.style.display='none';
+      apologyView.style.display='block';
+      window.scrollTo(0,0);
+    }
+
+    yesTop.addEventListener('click', goBouquet);
+    yesFloating.addEventListener('click', goBouquet);
+    goToBouquetFromOverlay.addEventListener('click', goBouquet);
+    backHome.addEventListener('click', goHome);
+    closeOverlay.addEventListener('click', ()=> overlay.style.display='none');
+
+    noBtn.addEventListener('click', ()=>{
+      noCount++;
+      if(noCount===1){
+        question.textContent = '¿Estás segura? 🥺';
+      }else if(noCount===2){
+        question.textContent = '¿En serio? 😢';
+      }else if(noCount===3){
+        apologyStep3.style.display='block';
+        question.textContent = 'Bueno… perdón de corazón.';
+      }else{
+        // paso 4: overlay pantalla completa
+        overlay.style.display='flex';
+      }
+    });
+
+    // ——— guardado local de comentarios ———
+    const feedback = document.getElementById('feedback');
+    const motivos = document.getElementById('motivos');
+
+    function saveLocal(id, value){ try{ localStorage.setItem('perdon_'+id, value); }catch(e){} }
+    function loadLocal(id){ try{ return localStorage.getItem('perdon_'+id)||''; }catch(e){ return '' } }
+
+    feedback.value = loadLocal('feedback');
+    motivos.value  = loadLocal('motivos');
+
+    feedback.addEventListener('input', e=> saveLocal('feedback', e.target.value));
+    motivos.addEventListener('input',  e=> saveLocal('motivos',  e.target.value));
+
+    // ——— Si se abre con #si, mostrar directo el ramo ———
+    if(location.hash.replace('#','').toLowerCase()==='si'){ goBouquet(); }
+  </script>
+</body>
+</html>
